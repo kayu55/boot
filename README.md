@@ -78,3 +78,12 @@ cp app.js.bak app.js
 systemctl restart bot.service
 ````
 Wes, simpen printah iki. Laen kali ganti `app.js` mung kui tok, 10 detik beres, bot gak bakal dobel maneh!
+````
+systemctl restart bot.service
+sleep 3
+systemctl status bot.service --no-pager | head -10
+````
+
+````
+systemctl enable bot.service
+````
