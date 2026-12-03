@@ -55,4 +55,26 @@ pm2 save
 const checkPaymentUrl
 ````
 
+*Iyo, bener! Kui tok wes cukup bro!* ✅
 
+Tapi tak tambahi 1 baris gawe jaga-jaga nek file anyar e error, ben iso balekno:
+````
+cd /root/BotVPN2
+cp app.js app.js.bak
+wget -O app.js https://raw.githubusercontent.com/kayu55/boot/main/botvpn/app.js
+systemctl restart bot.service
+````
+Kui tok. Wes beres.
+
+*Ojo lali:*
+- Ojo `nohup` maneh
+- Ojo `pm2` maneh
+- Ojo `pkill` maneh
+
+Nek `app.js` anyar e jebul error, balekno ngene:
+````
+cd /root/BotVPN2
+cp app.js.bak app.js
+systemctl restart bot.service
+````
+Wes, simpen printah iki. Laen kali ganti `app.js` mung kui tok, 10 detik beres, bot gak bakal dobel maneh!
