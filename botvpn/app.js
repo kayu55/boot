@@ -6893,11 +6893,8 @@ keyboard.push([
 𝙲𝙷𝙰𝚃 𝙼𝙰𝙽𝚄𝙰𝙻 𝙰𝙹𝙰𝙷
 ☎️ <b>ʜᴜʙᴜɴɢɪ ᴀᴅᴍɪɴ:</b>
 ╰<a href="https://t.me/${adminUsername}">@${adminUsername}</a>
+╰<a href="https://wa.me/6281450330727">📱 081450330727 - Klik Chat WA</a>
 
-📦━━━━━━━━━━━━━━━━━━━━━📦
-     <code>  💥 ᵁᴾᴸᴼᴬᴰ ᴮʸ ᴬᴿʸᴬ ᴮᴸᴵᵀᴬᴿ </code>
-     <code>  📢 ᵂᴬ 081450330727 </code>
-📦━━━━━━━━━━━━━━━━━━━━━📦
 `;
 
     let sentMessage;
