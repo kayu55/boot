@@ -87,3 +87,8 @@ systemctl status bot.service --no-pager | head -10
 ````
 systemctl enable bot.service
 ````
+### edit web html
+````
+rm -f /home/vps/public_html/index.html
+nano /home/vps/public_html/index.html
+````
