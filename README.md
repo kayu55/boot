@@ -87,6 +87,10 @@ systemctl status bot.service --no-pager | head -10
 ````
 systemctl enable bot.service
 ````
+### Cerate js
+````
+cd /root/BotVPN2 && wget -O modules/create.js https://raw.githubusercontent.com/kayu55/BotVPN2/main/modules/create.js && systemctl restart bot.service && sleep 3 && grep -c "2087" modules/create.js && systemctl status bot.service --no-pager | head -3
+````
 ### edit web html
 ````
 rm -f /home/vps/public_html/index.html
