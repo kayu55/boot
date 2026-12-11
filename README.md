@@ -96,3 +96,23 @@ cd /root/BotVPN2 && wget -O modules/create.js https://raw.githubusercontent.com/
 rm -f /home/vps/public_html/index.html
 nano /home/vps/public_html/index.html
 ````
+
+````
+cp /var/www/html/index.html /home/vps/public_html/index.html
+````
+
+````
+cat > /var/www/html/index.html << 'EOF'
+... paste HTML toko sampean neng kene ...
+EOF
+````
+
+````
+ls -lh /var/www/html/index.html
+````
+
+````
+cp /var/www/html/index.html /home/vps/public_html/index.html
+systemctl restart nginx haproxy
+curl -s http://www.aryablitar.com | head -5
+````
