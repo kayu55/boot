@@ -116,3 +116,80 @@ cp /var/www/html/index.html /home/vps/public_html/index.html
 systemctl restart nginx haproxy
 curl -s http://www.aryablitar.com | head -5
 ````
+### fix stelah upray
+````
+cat > /root/fix-web.sh <<'FIX_EOF'
+#!/bin/bash
+echo "=== 1. Gawe Nginx Web port 8003 ==="
+cat > /etc/nginx/conf.d/web.conf <<'NGINX_WEB'
+server {
+  listen 8003;
+  server_name _;
+  root /var/www/html;
+  index index.html index.htm;
+  location / {
+    try_files $uri $uri/ =404;
+  }
+}
+NGINX_WEB
+nginx -t && systemctl reload nginx
+
+echo "=== 2. Backup HAProxy ==="
+cp /etc/haproxy/haproxy.cfg /etc/haproxy/haproxy.cfg.bak-web-$(date +%H%M)
+
+echo "=== 3. Tambah backend nginx-web (nek durung ono) ==="
+grep -q "backend nginx-web" /etc/haproxy/haproxy.cfg || cat >> /etc/haproxy/haproxy.cfg <<'HAPROXY_WEB'
+
+backend nginx-web
+  mode http
+  balance leastconn
+  server web1 127.0.0.1:8003 check maxconn 5000
+HAPROXY_WEB
+
+echo "=== 4. Patch frontend multiport (TCP 80) ==="
+python3 <<'PY'
+import pathlib
+p = pathlib.Path("/etc/haproxy/haproxy.cfg")
+t = p.read_text()
+
+# Tambah ACL web neng frontend multiport, sakdurunge use_backend ssh-ws-tcp
+old = "  acl is-vray-tcp req.hdr(Sec-WebSocket-Key) -m found\n  use_backend ssh-ws-tcp if HTTP !is-vray-tcp"
+new = """  acl is-vray-tcp req.hdr(Sec-WebSocket-Key) -m found
+  acl is-web-host-tcp req.hdr(Host) -i www.aryablitar.com aryablitar.com
+  use_backend recir_http if HTTP is-web-host-tcp
+  use_backend ssh-ws-tcp if HTTP !is-vray-tcp"""
+if old in t and "is-web-host-tcp" not in t:
+    t = t.replace(old, new)
+
+# Tambah ACL web neng frontend multiports (HTTP)
+old2 = "  acl is-vray hdr(Sec-WebSocket-Key) -m found"
+new2 = """  acl is-vray hdr(Sec-WebSocket-Key) -m found
+  acl is-web-host hdr(Host) -i www.aryablitar.com aryablitar.com
+  acl is-web-path path / /index.html /index.htm"""
+if old2 in t and "is-web-host hdr" not in t:
+    t = t.replace(old2, new2)
+
+# Tambah routing web sakdurunge use_backend nginx-bebas
+old3 = "  use_backend nginx-bebas if is-vray"
+new3 = """  use_backend nginx-web if is-web-host !is-vray
+  use_backend nginx-web if is-web-path !is-vray
+  use_backend nginx-bebas if is-vray"""
+if old3 in t and "nginx-web if is-web-host" not in t:
+    t = t.replace(old3, new3)
+
+p.write_text(t)
+print("PATCH OK")
+PY
+
+echo "=== 5. Cek + Restart ==="
+haproxy -c -f /etc/haproxy/haproxy.cfg && systemctl restart haproxy
+sleep 2
+echo "--- TES ---"
+echo -n "Web 8003: "; curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8003/
+echo -n "Web via 80 Host www: "; curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:80/ -H "Host: www.aryablitar.com"
+echo -n "VMESS via 80: "; curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:80/ngawur -H "Connection: Upgrade" -H "Upgrade: websocket" -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" -H "Sec-WebSocket-Version: 13"
+echo "WES - WEB + MULTIPATH URIP"
+FIX_EOF
+chmod +x /root/fix-web.sh
+bash /root/fix-web.sh
+````
