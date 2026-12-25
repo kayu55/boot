@@ -91,7 +91,7 @@ systemctl enable bot.service
 ````
 cd /root/BotVPN2 && wget -O modules/create.js https://raw.githubusercontent.com/kayu55/BotVPN2/main/modules/create.js && systemctl restart bot.service && sleep 3 && grep -c "2087" modules/create.js && systemctl status bot.service --no-pager | head -3
 ````
-### edit web html
+### edit web html multipat
 ````
 rm -f /home/vps/public_html/index.html
 nano /home/vps/public_html/index.html
@@ -116,7 +116,7 @@ cp /var/www/html/index.html /home/vps/public_html/index.html
 systemctl restart nginx haproxy
 curl -s http://www.aryablitar.com | head -5
 ````
-### fix stelah upray
+### fix stelah upray multipat
 ````
 cat > /root/fix-web.sh <<'FIX_EOF'
 #!/bin/bash
@@ -193,7 +193,7 @@ FIX_EOF
 chmod +x /root/fix-web.sh
 bash /root/fix-web.sh
 ````
-### web html 2
+### web html 2 no multipath
 ````
 cat > /root/fix-web.sh <<'EOF'
 #!/bin/bash
