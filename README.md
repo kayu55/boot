@@ -193,3 +193,86 @@ FIX_EOF
 chmod +x /root/fix-web.sh
 bash /root/fix-web.sh
 ````
+### web html 2
+````
+cat > /root/fix-web.sh <<'EOF'
+#!/bin/bash
+mkdir -p /var/www/html
+cat > /var/www/html/index.html <<'HTML'
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARYA BLITAR</title>
+<style>body{margin:0;font-family:Arial,sans-serif;background:#0f172a;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}h1{font-size:42px;margin:0;color:#22c55e}p{color:#cbd5e1}.box{padding:30px}</style>
+</head><body><div class="box"><h1>ARYA BLITAR</h1><p>Server Online</p><p>www.aryablitar.com</p></div></body></html>
+HTML
+chown -R www-data:www-data /var/www/html
+chmod 644 /var/www/html/index.html
+
+# Route www.aryablitar.com -> nginx 81, liyane tetep SSH/Xray
+if ! grep -q "is-web-arya" /etc/haproxy/haproxy.cfg; then
+python3 - <<'PY'
+p="/etc/haproxy/haproxy.cfg"
+s=open(p).read()
+s=s.replace(
+"    acl is-connect method CONNECT",
+"    acl is-web-arya hdr(host) -i www.aryablitar.com aryablitar.com\n    acl is-connect method CONNECT")
+s=s.replace(
+"    use_backend ssh-ws if is-connect",
+"    use_backend nginx-web if is-web-arya\n    use_backend ssh-ws if is-connect")
+s += """
+backend nginx-web
+    mode http
+    option forwardfor
+    server nginx1 127.0.0.1:81 check maxconn 1000
+"""
+open(p,"w").write(s)
+PY
+fi
+
+# Ben awet sakwise upray maneh: simpen index e
+cp -f /var/www/html/index.html /root/index-arya.html
+nginx -t && haproxy -c -f /etc/haproxy/haproxy.cfg && systemctl restart nginx haproxy
+sleep 1
+curl -s -o /dev/null -w "NGINX 81: %{http_code}\n" http://127.0.0.1:81/
+curl -sk -o /dev/null -w "WEB HTTPS: %{http_code}\n" https://www.aryablitar.com/
+EOF
+chmod +x /root/fix-web.sh
+bash /root/fix-web.sh
+````
+````
+cat > /root/fix-web2.sh <<'EOF'
+#!/bin/bash
+if ! grep -q "is-web-bug" /etc/haproxy/haproxy.cfg; then
+python3 - <<'PY'
+p="/etc/haproxy/haproxy.cfg"
+s=open(p).read()
+# HTTPS: neng bug-sni-terminator
+s=s.replace(
+"    acl is-ssh-payload payload(0,7) -m bin 5353482d322e30",
+"    acl is-ssh-payload payload(0,7) -m bin 5353482d322e30\n    acl is-web-bug req.hdr(host) -i www.aryablitar.com aryablitar.com")
+s=s.replace(
+"    use_backend ssh-ws-tcp if is-ssh-payload\n    use_backend recir_http if is-vray-bug",
+"    use_backend ssh-ws-tcp if is-ssh-payload\n    use_backend recir_http if is-web-bug\n    use_backend recir_http if is-vray-bug")
+# HTTP 80: neng multiport
+s=s.replace(
+"    acl is-vray-tcp req.hdr(Sec-WebSocket-Key) -m found",
+"    acl is-vray-tcp req.hdr(Sec-WebSocket-Key) -m found\n    acl is-web-tcp req.hdr(host) -i www.aryablitar.com aryablitar.com")
+s=s.replace(
+"    use_backend ssh-ws-tcp if HTTP !is-vray-tcp",
+"    use_backend recir_http if is-web-tcp\n    use_backend ssh-ws-tcp if HTTP !is-vray-tcp")
+open(p,"w").write(s)
+PY
+fi
+haproxy -c -f /etc/haproxy/haproxy.cfg && systemctl restart haproxy
+sleep 1
+curl -s -o /dev/null -w "WEB HTTP: %{http_code}\n" http://www.aryablitar.com/
+curl -sk -o /dev/null -w "WEB HTTPS: %{http_code}\n" https://www.aryablitar.com/
+curl -s -o /dev/null -w "VLESS 80: %{http_code} (101=bener)\n" -m 5 http://127.0.0.1:80/vless -H "Connection: Upgrade" -H "Upgrade: websocket" -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" -H "Sec-WebSocket-Version: 13"
+EOF
+bash /root/fix-web2.sh
+````
+````
+rm -f /var/www/html/index.html
+nano /var/www/html/index.html
+````
